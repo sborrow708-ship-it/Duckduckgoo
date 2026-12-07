@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>K-Pop MV 韓文單字學習機 — N.Flying 옥탑방</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+KR:wght@400;600;700&family=Noto+Sans+TC:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', 'Noto Sans KR', sans-serif;
+      background-color: #F2F3F5;
+      color: #1F2937;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-kr {
+      font-family: 'Noto Sans KR', 'Noto Sans TC', sans-serif;
+    }
+  </style>
+</head>
+<body class="min-h-screen py-6 px-4">
+  <div class="max-w-xl mx-auto space-y-5">
+    <!-- 影片與小鴨子進度條卡片 -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 space-y-4">
+      <div class="aspect-video w-full rounded-xl overflow-hidden bg-black">
+        <iframe
+          id="ytPlayer"
+          class="w-full h-full"
+          src="https://www.youtube.com/embed/_u0rbNyosB8?enablejsapi=1&rel=0"
+          title="N.Flying - 옥탑방 (Rooftop)"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+        ></iframe>
+      </div>
+
+      <div class="flex items-center justify-between text-xs text-gray-500">
+        <span>來源：YouTube 官方 MV</span>
+        <div class="flex gap-2">
+          <button
+            id="switchSourceBtn"
+            type="button"
+            class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 font-semibold hover:bg-amber-200 transition"
+          >
+            切換備用音源
+          </button>
+          <button
+            id="jumpTopBtn"
+            type="button"
+            class="px-2.5 py-1 rounded-lg bg-gray-100 text-gray-700 font-semibold hover:bg-gray-200 transition"
+          >
+            返回影片
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-end justify-between">
+        <div>
+          <h1 class="text-lg font-bold text-gray-900">옥탑방 (Rooftop)</h1>
+          <p class="text-sm text-gray-500 font-kr">엔플라잉 (N.Flying)</p>
+        </div>
+        <span id="lineCounter" class="text-sm font-semibold text-gray-700 bg-gray-100 px-3 py-1 rounded-full">
+          1 / 24
+        </span>
+      </div>
+
+      <!-- 小鴨子進度條 -->
+      <div class="pt-3">
+        <div class="relative h-7 flex items-center">
+          <div class="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-amber-400 transition-all duration-300" style="width: 4%;"></div>
+          </div>
+          <div
+            id="duckIndicator"
+            class="absolute -top-2 transition-all duration-300 text-xl select-none"
+            style="left: 0%;"
+            aria-hidden="true"
+          >
+            🐥
+          </div>
+        </div>
+        <div class="flex justify-between text-xs text-gray-400 mt-1">
+          <span id="currentTimeLabel">00:00</span>
+          <span id="durationLabel">03:36</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 歌詞卡片 -->
+    <div id="lyricCard" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 space-y-2">
+      <div class="flex items-center justify-between text-xs">
+        <span id="sectionTag" class="px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-800 font-semibold">Verse 1</span>
+        <span id="timeStamp" class="text-gray-400 font-mono">00:12</span>
+      </div>
+      <p id="koreanLyric" class="text-xl font-bold text-gray-900 font-kr leading-relaxed">
+        그냥 그런 날 있잖아
+      </p>
+      <p id="chineseLyric" class="text-sm text-gray-600">
+        就是有那樣的一天啊
+      </p>
+    </div>
+
+    <!-- 單字卡列表 -->
+    <div id="vocabList" class="space-y-3"></div>
+
+    <!-- 切換歌詞按鈕 -->
+    <div class="flex gap-3 pt-1">
+      <button
+        id="prevBtn"
+        type="button"
+        class="flex-1 py-3 rounded-xl bg-white border border-gray-200 font-semibold text-gray-700 hover:bg-gray-50 active:scale-[0.99] transition"
+      >
+        上一句
+      </button>
+      <button
+        id="nextBtn"
+        type="button"
+        class="flex-1 py-3 rounded-xl bg-amber-400 font-bold text-gray-900 hover:bg-amber-500 active:scale-[0.99] transition"
+      >
+        下一句
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const VIDEO_SOURCES = [
+      { id: "_u0rbNyosB8", label: "官方 MV (_u0rbNyosB8)", duration: "03:36" },
+      { id: "ZWKRBETh3fs", label: "備用官方版 (ZWKRBETh3fs)", duration: "03:36" }
+    ];
+    let currentSourceIndex = 0;
+
+    const LYRICS = [
+      {
+        section: "Verse 1",
+        time: "00:12",
+        kr: "그냥 그런 날 있잖아",
+        zh: "就是有那樣的一天啊",
+        vocab: [
+          { word: "그냥", pos: "副詞", meaning: "就、只是、隨便", note: "口語中常表示沒有特別理由的狀態" },
+          { word: "날", pos: "名詞", meaning: "日子、天", note: "날씨（天氣）的簡稱或單詞" }
+        ]
+      },
+      {
+        section: "Bridge",
+        time: "02:31",
+        kr: "혹시 너도 가끔 내 생각을 할까",
+        zh: "你是否偶爾也會想起我呢",
+        vocab: [
+          { word: "혹시", pos: "副詞", meaning: "或許、說不定", note: "用於疑問句表達小心翼翼的猜測" },
+          { word: "가끔", pos: "副詞", meaning: "偶爾、有時", note: "頻率副詞" },
+          { word: "생각을 하다", pos: "片語", meaning: "思考、想起", note: "생각（想法）＋ 하다（做）" }
+        ]
+      }
+    ];
+
+    let currentIndex = 0;
+
+    function render() {
+      const item = LYRICS[currentIndex];
+      const total = LYRICS.length;
+      const pct = Math.round(((currentIndex + 1) / total) * 100);
+
+      document.getElementById("lineCounter").textContent = `${currentIndex + 1} / ${total}`;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+      document.getElementById("duckIndicator").style.left = `calc(${Math.min(pct, 92)}% - 6px)`;
+      document.getElementById("currentTimeLabel").textContent = item.time;
+      document.getElementById("durationLabel").textContent = VIDEO_SOURCES[currentSourceIndex].duration;
+      document.getElementById("sectionTag").textContent = item.section;
+      document.getElementById("timeStamp").textContent = item.time;
+      document.getElementById("koreanLyric").textContent = item.kr;
+      document.getElementById("chineseLyric").textContent = item.zh;
+
+      const vocabContainer = document.getElementById("vocabList");
+      vocabContainer.innerHTML = item.vocab.map(v => `
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 flex items-start justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-lg font-bold text-gray-900 font-kr">${v.word}</span>
+              <span class="text-xs px-2 py-0.5 rounded bg-gray-100 text-gray-600">${v.pos}</span>
+            </div>
+            <p class="text-sm font-semibold text-amber-700 mt-1">${v.meaning}</p>
+            <p class="text-xs text-gray-500 mt-0.5">${v.note}</p>
+          </div>
+          <span class="text-gray-300 text-lg select-none">☆</span>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("switchSourceBtn").addEventListener("click", () => {
+      currentSourceIndex = (currentSourceIndex + 1) % VIDEO_SOURCES.length;
+      const nextSrc = VIDEO_SOURCES[currentSourceIndex];
+      document.getElementById("ytPlayer").src = `https://www.youtube.com/embed/${nextSrc.id}?enablejsapi=1&rel=0`;
+      render();
+    });
+
+    document.getElementById("jumpTopBtn").addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      currentIndex = (currentIndex - 1 + LYRICS.length) % LYRICS.length;
+      render();
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      currentIndex = (currentIndex + 1) % LYRICS.length;
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
